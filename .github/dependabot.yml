@@ -16,6 +16,8 @@ updates:
       test-tools:
         patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet*"]
       nuget-minor-patch:
+        # Already covered by test-tools: without this they would also get a second pull request here.
+        exclude-patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet*"]
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
