@@ -1,0 +1,34 @@
+{
+  "profiles": [
+    {
+      "id": "ifrs-2024",
+      "match": {
+        "documentType": "https://xbrl.org/2021/xbrl-json",
+        "namespaces": ["https://xbrl.ifrs.org/taxonomy/2024-03-27/ifrs-full"]
+      },
+      "namespaces": { "ifrs": "https://xbrl.ifrs.org/taxonomy/2024-03-27/ifrs-full" },
+      "extract": {
+        "companyName": { "concept": "ifrs:NameOfReportingEntityOrOtherMeansOfIdentification", "type": "text" },
+        "revenue": { "concept": "ifrs:Revenue", "type": "number", "unit": "iso4217:EUR", "required": true },
+        "previousRevenue": { "concept": "ifrs:Revenue", "type": "number", "unit": "iso4217:EUR", "period": "previous" },
+        "profit": { "concept": "ifrs:ProfitLoss", "type": "number", "unit": "iso4217:EUR" },
+        "assets": { "concept": "ifrs:Assets", "type": "number", "unit": "iso4217:EUR" },
+        "equity": { "concept": "ifrs:Equity", "type": "number", "unit": "iso4217:EUR" }
+      }
+    }
+  ],
+  "mapping": {
+    "Company": {
+      "name": "companyName"
+    },
+    "IncomeStatement": {
+      "revenue": "revenue",
+      "growth": "revenue - previousRevenue",
+      "netMarginPercent": "profit / revenue * 100"
+    },
+    "BalanceSheet": {
+      "totalAssets": "assets",
+      "liabilities": "assets - equity"
+    }
+  }
+}

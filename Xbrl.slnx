@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Xbrl.Core/Xbrl.Core.csproj" />
+    <Project Path="src/Xbrl.Extraction/Xbrl.Extraction.csproj" />
+    <Project Path="src/Xbrl.Mapping/Xbrl.Mapping.csproj" />
+    <Project Path="src/Xbrl.Service/Xbrl.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Xbrl.Core.Tests/Xbrl.Core.Tests.csproj" />
+    <Project Path="tests/Xbrl.Extraction.Tests/Xbrl.Extraction.Tests.csproj" />
+    <Project Path="tests/Xbrl.Mapping.Tests/Xbrl.Mapping.Tests.csproj" />
+    <Project Path="tests/Xbrl.Service.Tests/Xbrl.Service.Tests.csproj" />
+  </Folder>
+</Solution>
