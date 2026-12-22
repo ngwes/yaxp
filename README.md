@@ -183,3 +183,9 @@ Expressions support `+ - * /`, parentheses, negative numbers, numeric constants 
 - Only year-long periods (350 to 380 days) and point-in-time values are read. Quarters and short first years are ignored.
 - `previous` looks for the same closing date one year earlier, so it misses 52/53-week fiscal years.
 - Reports are not validated against their taxonomy.
+
+## License
+
+yaxp is licensed under the [MIT License](LICENSE). Copyright (c) 2026 ngwes.
+
+The sample reports in `tests/fixtures` are public company filings, not part of yaxp: the license does not cover them.

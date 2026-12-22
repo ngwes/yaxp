@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Version>0.1.0</Version>
+    <Authors>ngwes</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- Only the publishable libraries turn this back on, in their own csproj. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
