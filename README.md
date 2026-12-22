@@ -1,0 +1,183 @@
+# Xbrl
+
+A .NET library that reads financial reports in [xBRL-JSON](https://www.xbrl.org/guidance/xbrl-json-tutorial/), picks out the values you care about, and maps them onto containers you define. Everything is driven by a single JSON configuration file.
+
+## How it works
+
+```
+xBRL-JSON ──> Extraction ──> alias → value ──> Mapping ──> your containers
+                  ▲                               ▲
+                  └────────── config.json ────────┘
+```
+
+1. **Recognize the version.** The document's format and taxonomy are compared with the *profiles* in the configuration. Exactly one must match.
+2. **Extract.** The matching profile says which facts to read, and gives each one an alias such as `revenue`.
+3. **Map.** Each field of your containers is an alias (copied as is) or an algebraic expression over aliases.
+
+Only extraction depends on the version. To support a new taxonomy, add a profile that uses the same aliases; the mapping stays the same.
+
+| Project | Purpose | NuGet package |
+|---|---|---|
+| `Xbrl.Core` | Configuration and shared types | yes |
+| `Xbrl.Extraction` | Version recognition and value extraction | yes |
+| `Xbrl.Mapping` | 1:1 copies and algebra into containers | yes |
+| `Xbrl.Service` | Optional HTTP API over the two modules | no |
+
+Extraction and Mapping do not depend on each other, so you can use either one alone.
+
+## Example
+
+A minimal report, with two years of revenue and one year of costs:
+
+<!-- example:report -->
+```json
+{
+  "documentInfo": {
+    "documentType": "https://xbrl.org/2021/xbrl-json",
+    "namespaces": {
+      "tax": "https://example.com/tax/2025",
+      "iso4217": "http://www.xbrl.org/2003/iso4217"
+    },
+    "taxonomy": ["https://example.com/tax/2025/entry.xsd"]
+  },
+  "facts": {
+    "f1": {
+      "value": "1000", "decimals": 0,
+      "dimensions": { "concept": "tax:Revenue", "period": "2025-01-01T00:00:00/2026-01-01T00:00:00", "unit": "iso4217:EUR" }
+    },
+    "f2": {
+      "value": "800", "decimals": 0,
+      "dimensions": { "concept": "tax:Revenue", "period": "2024-01-01T00:00:00/2025-01-01T00:00:00", "unit": "iso4217:EUR" }
+    },
+    "f3": {
+      "value": "600", "decimals": 0,
+      "dimensions": { "concept": "tax:Costs", "period": "2025-01-01T00:00:00/2026-01-01T00:00:00", "unit": "iso4217:EUR" }
+    },
+    "f4": {
+      "value": "250", "decimals": 0,
+      "dimensions": { "concept": "tax:Revenue", "period": "2025-01-01T00:00:00/2026-01-01T00:00:00", "unit": "iso4217:EUR", "tax:RegionAxis": "tax:Italy" }
+    }
+  }
+}
+```
+
+The configuration:
+
+<!-- example:config -->
+```json
+{
+  "profiles": [
+    {
+      "id": "example-2025",
+      "match": {
+        "documentType": "https://xbrl.org/2021/xbrl-json",
+        "namespaces": ["https://example.com/tax/2025"]
+      },
+      "namespaces": { "t": "https://example.com/tax/2025" },
+      "extract": {
+        "revenue": { "concept": "t:Revenue", "type": "number", "unit": "iso4217:EUR", "required": true },
+        "previousRevenue": { "concept": "t:Revenue", "type": "number", "period": "previous" },
+        "costs": { "concept": "t:Costs", "type": "number" },
+        "revenueItaly": { "concept": "t:Revenue", "type": "number", "dimensions": { "t:RegionAxis": "t:Italy" } }
+      }
+    }
+  ],
+  "mapping": {
+    "IncomeStatement": {
+      "revenue": "revenue",
+      "margin": "revenue - costs",
+      "marginPercent": "(revenue - costs) / revenue * 100",
+      "growth": "revenue - previousRevenue"
+    },
+    "Regions": {
+      "italyShare": "revenueItaly / revenue"
+    }
+  }
+}
+```
+
+### As a library
+
+```csharp
+using Xbrl.Core;
+using Xbrl.Extraction;
+using Xbrl.Mapping;
+
+var config = XbrlConfig.Load("config.json");
+var extractor = new Extractor(config); // both are reusable and thread-safe
+var mapper = new Mapper(config);
+
+using var report = File.OpenRead("report.json");
+var extraction = extractor.Extract(report);
+var result = mapper.Map(extraction.Values);
+
+Console.WriteLine(result.Containers["IncomeStatement"]["margin"]); // 400
+```
+
+### As a service
+
+`POST /process` takes the report as the request body. An optional `date` query parameter sets the closing date, for example `/process?date=2025-12-31`.
+
+<!-- example:response -->
+```json
+{
+  "profileId": "example-2025",
+  "reportDate": "2025-12-31",
+  "containers": {
+    "IncomeStatement": { "revenue": 1000, "margin": 400, "marginPercent": 40.0, "growth": 200 },
+    "Regions": { "italyShare": 0.25 }
+  },
+  "errors": []
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | Processed. Fields that could not be calculated are `null` and listed in `errors` |
+| 400 | The body is not valid xBRL-JSON |
+| 422 | Unknown version, conflicting values, or a required value is missing |
+
+The service reads `xbrl-config.json` from its own folder. Set `Xbrl:ConfigPath` (environment variable `Xbrl__ConfigPath`) to use another file. The [bundled configuration](src/Xbrl.Service/xbrl-config.json) reads IFRS 2024 reports from listed EU companies.
+
+## Configuration reference
+
+### `match`
+
+| Property | Meaning |
+|---|---|
+| `documentType` | Required. Must equal the document's `documentType` |
+| `namespaces` | Namespace URIs the document must declare |
+| `taxonomy` | A URL that must appear in the document's `taxonomy` list |
+
+At least one of `namespaces` and `taxonomy` is required. For ESEF reports use `namespaces`: the taxonomy URL can differ for every company.
+
+### `extract`
+
+| Property | Meaning |
+|---|---|
+| `concept` | Required. The concept to read, using the profile's own prefixes |
+| `type` | Required. `number` or `text` |
+| `period` | `current` (default) or `previous` |
+| `unit` | Only accept this unit, e.g. `iso4217:EUR` or `iso4217:EUR/xbrli:shares` |
+| `dimensions` | Read a breakdown instead of the total. Must match the fact's dimensions exactly |
+| `required` | Fail if the value is missing. Default `false` |
+
+### `mapping`
+
+Expressions support `+ - * /`, parentheses, negative numbers, numeric constants and aliases. Text values can only be copied 1:1.
+
+## Behavior worth knowing
+
+- **Prefixes don't matter.** Names are compared by full namespace, whatever prefixes the document uses.
+- **Numbers are `decimal`**, never floating point.
+- **Missing is not zero.** A missing optional value is `null`, and so is any expression that uses it.
+- **Conflicts are errors.** If several facts match with different values, extraction fails rather than choosing one.
+- **The closing date** defaults to the latest period end among the configured concepts. It is always returned as `reportDate`.
+- **Configuration errors surface early**: bad syntax, unknown aliases and undeclared prefixes fail at startup.
+
+## Limitations
+
+- Input must be xBRL-JSON. XBRL XML and iXBRL need converting first, for example with [Arelle](https://arelle.org).
+- Only year-long periods (350 to 380 days) and point-in-time values are read. Quarters and short first years are ignored.
+- `previous` looks for the same closing date one year earlier, so it misses 52/53-week fiscal years.
+- Reports are not validated against their taxonomy.

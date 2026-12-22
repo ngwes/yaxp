@@ -1,0 +1,26 @@
+# Xbrl
+
+.NET 10 library that extracts values from xBRL-JSON and maps them onto containers, driven by one JSON config. See `README.md` for behavior and `docs/design.md` for design decisions.
+
+## Commands
+
+- Build: `dotnet build` (warnings are errors)
+- Test: `dotnet test`; one project: `dotnet test tests/Xbrl.Mapping.Tests`
+- Run the API: `dotnet run --project src/Xbrl.Service`
+- Packages: `dotnet pack -o artifacts`
+
+## Architecture
+
+- `Xbrl.Core`, `Xbrl.Extraction` and `Xbrl.Mapping` are published as NuGet packages; treat their public types as API.
+- Extraction and Mapping must not reference each other. They share only Core types.
+- `Xbrl.Service` is a thin optional host. No business logic there.
+
+## Rules
+
+- Compare names by expanded namespace (`{uri}name`), never by prefix.
+- Numbers are `decimal`. Missing values are `null`, never zero.
+- Never pick silently between conflicting facts: report an error.
+- Period ends are exclusive in xBRL-JSON: 31/12/2025 is `2026-01-01T00:00:00`.
+- Validate configuration in constructors, so mistakes surface at startup.
+- Write everything in the repository in English: code, comments, error messages, tests, docs and commit messages.
+- Write a failing test first. `tests/fixtures` holds trimmed real filings: do not edit their values.
