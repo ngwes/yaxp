@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # NuGet: one entry for the whole solution.
+  - package-ecosystem: nuget
+    directory: /
+    assignees: [ngwes]
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # ASP.NET Core packages follow the target framework (.NET 10). Remove this when moving to the next .NET.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Test tools only reach the test projects: all their updates, majors too, in one pull request.
+      test-tools:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet*"]
+      nuget-minor-patch:
+        update-types: [minor, patch]
