@@ -20,11 +20,16 @@
     <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
     <PackageType>McpServer</PackageType>
+    <PackageTags>$(PackageTags);mcp;ai</PackageTags>
     <Description>MCP server that lets AI assistants inspect xBRL-JSON reports and apply yaxp configurations to them.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>

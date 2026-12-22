@@ -4,6 +4,12 @@
     <Version>0.1.0</Version>
     <Authors>ngwes</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://ngwes.github.io/yaxp/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ngwes/yaxp</RepositoryUrl>
+    <PackageTags>xbrl;xbrl-json;oim;esef;ifrs;financial-reporting</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Keeps the build machine's paths out of the published assemblies. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- Only the publishable libraries turn this back on, in their own csproj. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>

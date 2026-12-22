@@ -12,4 +12,8 @@
     <Description>Recognizes the version of an xBRL-JSON document and extracts the configured values.</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
 </Project>

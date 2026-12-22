@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # publish.yml releases the packages built here.
+  workflow_call:
 
 permissions:
   contents: read
@@ -31,3 +33,10 @@ jobs:
           actual=$(cd artifacts && ls | sed -E 's/\.[0-9]+\.[0-9]+\.[0-9]+.*\.nupkg$//' | xargs)
           echo "Packages: $actual"
           [ "$actual" = "$expected" ]
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
