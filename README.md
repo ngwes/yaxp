@@ -1,15 +1,17 @@
 # yaxp
 
-**yaxp** stands for **y**et **a**nother **X**BRL **p**arser.
+**yaxp** stands for *yet another XBRL parser*. It is a .NET library that reads financial reports in [xBRL-JSON](https://www.xbrl.org/guidance/xbrl-json-tutorial/), picks out the values you care about, and maps them onto containers you define. Everything is driven by a single JSON configuration file.
 
-It is a .NET library that reads financial reports in [xBRL-JSON](https://www.xbrl.org/guidance/xbrl-json-tutorial/), picks out the values you care about, and maps them onto containers you define. Everything is driven by a single JSON configuration file.
+<!-- docs-site:skip-start -->
+Documentation site: <https://ngwes.github.io/yaxp/>
+<!-- docs-site:skip-end -->
 
 ## How it works
 
 ```
-xBRL-JSON ──> Extraction ──> alias → value ──> Mapping ──> your containers
-                  ▲                               ▲
-                  └────────── config.json ────────┘
+xBRL-JSON --> Extraction --> alias: value --> Mapping --> your containers
+                  ^                              ^
+                  +--------- config.json --------+
 ```
 
 1. **Recognize the version.** The document's format and taxonomy are compared with the *profiles* in the configuration. Exactly one must match.
@@ -139,7 +141,7 @@ Console.WriteLine(result.Containers["IncomeStatement"]["margin"]); // 400
 | 400 | The body is not valid xBRL-JSON |
 | 422 | Unknown version, conflicting values, or a required value is missing |
 
-The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` (environment variable `Yaxp__ConfigPath`) to use another file. The [bundled configuration](src/Yaxp.Service/yaxp-config.json) reads IFRS 2024 reports from listed EU companies.
+The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` (environment variable `Yaxp__ConfigPath`) to use another file. The [bundled configuration](https://github.com/ngwes/yaxp/blob/main/src/Yaxp.Service/yaxp-config.json) reads IFRS 2024 reports from listed EU companies.
 
 ## Configuration reference
 
@@ -186,6 +188,6 @@ Expressions support `+ - * /`, parentheses, negative numbers, numeric constants 
 
 ## License
 
-yaxp is licensed under the [MIT License](LICENSE). Copyright (c) 2026 ngwes.
+yaxp is licensed under the [MIT License](https://github.com/ngwes/yaxp/blob/main/LICENSE). Copyright (c) 2026 ngwes.
 
 The sample reports in `tests/fixtures` are public company filings, not part of yaxp: the license does not cover them.

@@ -19,6 +19,15 @@ updates:
         # Already covered by test-tools: without this they would also get a second pull request here.
         exclude-patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "coverlet*"]
         update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /site
+    assignees: [ngwes]
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     assignees: [ngwes]

@@ -9,6 +9,7 @@
 - Run the API: `dotnet run --project src/Yaxp.Service`
 - Packages: `dotnet pack -o artifacts`
 - CI (`.github/workflows/ci.yml`) builds, tests and packs every push and pull request to `main`.
+- Documentation site: `site/`, generated from `README.md` (see `site/README.md`). In `site/`: `npm ci`, `npm run build`. Links in the README must be `#anchors` or absolute URLs.
 
 ## Architecture
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>yaxp</title>
+  <defs>
+    <linearGradient id="ground" x1="4" y1="28" x2="28" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1122"/>
+      <stop offset="1" stop-color="#1a2846"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#ground)"/>
+  <path d="M8.5 7.5 L16 17 L23.5 7.5 M16 17 V25" fill="none" stroke="#5ad9ec" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="17" r="5" fill="#f5b14c" fill-opacity="0.22"/>
+  <circle cx="16" cy="17" r="2.9" fill="#f5b14c"/>
+  <rect x="0.6" y="0.6" width="30.8" height="30.8" rx="6.4" fill="none" stroke="#5ad9ec" stroke-opacity="0.38" stroke-width="1.2"/>
+</svg>
