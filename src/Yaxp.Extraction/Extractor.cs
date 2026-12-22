@@ -47,7 +47,7 @@ public sealed class Extractor
         var values = rules.ToDictionary(r => r.Alias, r => Select(r, facts[r.Concept], end, errors));
         if (errors.Count > 0) throw new ExtractionException(errors);
 
-        return new ExtractionResult(profile.Id, DateOnly.FromDateTime(end.AddTicks(-1)), values);
+        return new ExtractionResult(profile.Id, new Period(null, end).LastDay, values);
     }
 
     private (Profile Profile, IReadOnlyList<Rule> Rules) SelectProfile(XbrlDocument document)

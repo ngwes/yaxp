@@ -13,9 +13,10 @@
 
 ## Architecture
 
-- `Yaxp.Core`, `Yaxp.Extraction` and `Yaxp.Mapping` are published as NuGet packages; treat their public types as API.
+- `Yaxp.Core`, `Yaxp.Extraction` and `Yaxp.Mapping` are packaged as NuGet libraries; treat their public types as API.
 - Extraction and Mapping must not reference each other. They share only Core types.
-- `Yaxp.Service` is a thin optional host. No business logic there.
+- `Yaxp.Service` (HTTP) and `Yaxp.Mcp` (MCP over stdio, packaged as a .NET tool) are thin optional hosts. No business logic there, and the libraries must not depend on them.
+- `Yaxp.Mcp` only reads local files. stdout belongs to the protocol: log to stderr. Errors meant for the client must be `McpException`. Keep the versions in `.mcp/server.json` equal to `Directory.Build.props`.
 
 ## Rules
 

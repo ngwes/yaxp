@@ -4,15 +4,24 @@ using System.Text.Json;
 namespace Yaxp.Extraction;
 
 /// <summary>A period with an exclusive end; Start is null for instants.</summary>
-internal sealed record Period(DateTime? Start, DateTime End);
+public sealed record Period(DateTime? Start, DateTime End)
+{
+    /// <summary>The last day included in the period: 31/12/2025 when End is 2026-01-01T00:00:00.</summary>
+    public DateOnly LastDay => DateOnly.FromDateTime(End.AddTicks(-1));
+}
 
-/// <summary>A fact with all names expanded.</summary>
-internal sealed record Fact(string Id, string Concept, string? Value, Period? Period, string? Unit, IReadOnlyDictionary<string, string?> Dimensions);
+/// <summary>A fact with all names expanded to {uri}name.</summary>
+/// <param name="Value">The value as written in the document; null for nil facts.</param>
+/// <param name="Dimensions">Taxonomy-defined dimensions only; empty for totals.</param>
+public sealed record Fact(string Id, string Concept, string? Value, Period? Period, string? Unit, IReadOnlyDictionary<string, string?> Dimensions);
 
-internal sealed record XbrlDocument(string DocumentType, IReadOnlyList<string> Taxonomy, IReadOnlyDictionary<string, string> Namespaces, IReadOnlyList<Fact> Facts)
+/// <summary>Read-only view of an xBRL-JSON document, for exploring it without a configuration.</summary>
+/// <param name="Namespaces">Prefix -> URI, as declared by the document.</param>
+public sealed record XbrlDocument(string DocumentType, IReadOnlyList<string> Taxonomy, IReadOnlyDictionary<string, string> Namespaces, IReadOnlyList<Fact> Facts)
 {
     private static readonly HashSet<string> CoreDimensions = ["concept", "entity", "period", "unit", "language", "noteId"];
 
+    /// <exception cref="XbrlFormatException">The document is not readable.</exception>
     public static XbrlDocument Parse(Stream json)
     {
         try

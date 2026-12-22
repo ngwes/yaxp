@@ -25,6 +25,7 @@ Only extraction depends on the version. To support a new taxonomy, add a profile
 | `Yaxp.Core` | Configuration and shared types | yes |
 | `Yaxp.Extraction` | Version recognition and value extraction | yes |
 | `Yaxp.Mapping` | 1:1 copies and algebra into containers | yes |
+| `Yaxp.Mcp` | Optional MCP server, for AI assistants | yes, as a .NET tool |
 | `Yaxp.Service` | Optional HTTP API over the two modules | no |
 
 Extraction and Mapping do not depend on each other, so you can use either one alone.
@@ -118,6 +119,8 @@ var result = mapper.Map(extraction.Values);
 Console.WriteLine(result.Containers["IncomeStatement"]["margin"]); // 400
 ```
 
+To look inside a report without a configuration, use `XbrlDocument.Parse(stream)`: it exposes the document's version, namespaces and facts, read-only.
+
 ### As a service
 
 `POST /process` takes the report as the request body. An optional `date` query parameter sets the closing date, for example `/process?date=2025-12-31`.
@@ -142,6 +145,32 @@ Console.WriteLine(result.Containers["IncomeStatement"]["margin"]); // 400
 | 422 | Unknown version, conflicting values, or a required value is missing |
 
 The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` (environment variable `Yaxp__ConfigPath`) to use another file. The [bundled configuration](https://github.com/ngwes/yaxp/blob/main/src/Yaxp.Service/yaxp-config.json) reads IFRS 2024 reports from listed EU companies.
+
+### As an MCP server
+
+`Yaxp.Mcp` lets an AI assistant explore a report, write a configuration for it and try it out. It runs locally over stdio, only reads files, and refuses URLs and `\\server\share` paths.
+
+| Tool | What it does |
+|---|---|
+| `describe_report` | Format and taxonomy version, namespaces, number of facts, periods covered |
+| `find_facts` | Searches facts by concept, period or dimension. Returns 20 by default, 200 at most |
+| `check_config` | Validates a configuration and explains the errors |
+| `process_report` | Applies a configuration to a report and returns the containers |
+
+The assistant passes file paths, not file contents. The server can read any file your user account can, so approve its calls accordingly.
+
+To run it from a clone of the repository, build it with `dotnet build src/Yaxp.Mcp` and add it to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "yaxp": {
+      "command": "dotnet",
+      "args": ["/path/to/yaxp/src/Yaxp.Mcp/bin/Debug/net10.0/Yaxp.Mcp.dll"]
+    }
+  }
+}
+```
 
 ## Configuration reference
 

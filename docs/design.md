@@ -19,9 +19,10 @@ Out of scope for now: conversion from XBRL XML/iXBRL, validation against the tax
 | `Yaxp.Core` | Configuration model, extracted values, configuration errors | - |
 | `Yaxp.Extraction` | JSON reading, version recognition, fact selection | Core |
 | `Yaxp.Mapping` | Expressions and filling of containers | Core |
-| `Yaxp.Service` | Optional HTTP API that connects the two modules | all |
+| `Yaxp.Service` | Optional HTTP API that connects the two modules | libraries |
+| `Yaxp.Mcp` | Optional MCP server that exposes reports and configurations to AI assistants | libraries |
 
-Core, Extraction and Mapping are NuGet packages; Core comes in as a dependency of the other two. The service is not published.
+Core, Extraction and Mapping are NuGet packages; Core comes in as a dependency of the other two. The MCP server is packaged as a .NET tool of type `McpServer`. The service is not packaged.
 
 Extraction and Mapping do not know each other: they communicate through an `alias -> extracted value` dictionary defined in Core.
 
@@ -51,6 +52,13 @@ Profiles depend on the version, the mapping does not. Supporting a new taxonomy 
 - Division by zero or text in an expression is an error that names the container and field.
 - Syntax and aliases are checked against every profile when the `Mapper` is created.
 
+**MCP server**
+- Local, over stdio. Tools take file paths, because a report can be larger than a model's context.
+- Read-only. Network paths are refused: on Windows, opening `\\host\share` would send the user's credentials to the host.
+- Output is bounded: at most 200 facts and 20 periods, and values are cut at 300 characters. The full counts are always returned.
+- Names are shown with the report's own prefixes, periods with their last day included, so they can be copied into a configuration.
+- Errors in a configuration are the *result* of `check_config`, but a failure of `process_report`.
+
 ## Approaches considered
 
 - **Expressions:** own parser (chosen) or NCalc. The grammar is small, and an own parser guarantees `decimal` and precise errors. If many functions are needed, NCalc becomes the better choice.
@@ -58,5 +66,7 @@ Profiles depend on the version, the mapping does not. Supporting a new taxonomy 
 - **Reading the JSON:** `System.Text.Json` (chosen) or Arelle. The input is already xBRL-JSON, so Arelle would only add a Python dependency.
 
 ## Tests
+
+The MCP tests start the real server and call it through an MCP client over stdio.
 
 Tests use real ESEF filings from TIM and OVS, taken from filings.xbrl.org (see `tests/fixtures`).

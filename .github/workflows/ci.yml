@@ -25,9 +25,9 @@ jobs:
         run: dotnet test -c Release --no-build
       - name: Pack
         run: dotnet pack -c Release --no-build -o artifacts
-      - name: Check that the three packages, and nothing else, are there
+      - name: Check that the four packages, and nothing else, are there
         run: |
-          expected="Yaxp.Core Yaxp.Extraction Yaxp.Mapping"
+          expected="Yaxp.Core Yaxp.Extraction Yaxp.Mapping Yaxp.Mcp"
           actual=$(cd artifacts && ls | sed -E 's/\.[0-9]+\.[0-9]+\.[0-9]+.*\.nupkg$//' | xargs)
           echo "Packages: $actual"
           [ "$actual" = "$expected" ]
