@@ -8,6 +8,7 @@
 - Test: `dotnet test`; one project: `dotnet test tests/Xbrl.Mapping.Tests`
 - Run the API: `dotnet run --project src/Xbrl.Service`
 - Packages: `dotnet pack -o artifacts`
+- CI (`.github/workflows/ci.yml`) builds, tests and packs every push and pull request to `main`.
 
 ## Architecture
 
