@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Yaxp.Core/Yaxp.Core.csproj" />
+    <Project Path="src/Yaxp.Extraction/Yaxp.Extraction.csproj" />
+    <Project Path="src/Yaxp.Mapping/Yaxp.Mapping.csproj" />
+    <Project Path="src/Yaxp.Service/Yaxp.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Yaxp.Core.Tests/Yaxp.Core.Tests.csproj" />
+    <Project Path="tests/Yaxp.Extraction.Tests/Yaxp.Extraction.Tests.csproj" />
+    <Project Path="tests/Yaxp.Mapping.Tests/Yaxp.Mapping.Tests.csproj" />
+    <Project Path="tests/Yaxp.Service.Tests/Yaxp.Service.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Yaxp.Core\Yaxp.Core.csproj" />
+    <ProjectReference Include="..\Yaxp.Extraction\Yaxp.Extraction.csproj" />
+    <ProjectReference Include="..\Yaxp.Mapping\Yaxp.Mapping.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

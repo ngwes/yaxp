@@ -1,6 +1,8 @@
-# Xbrl
+# yaxp
 
-A .NET library that reads financial reports in [xBRL-JSON](https://www.xbrl.org/guidance/xbrl-json-tutorial/), picks out the values you care about, and maps them onto containers you define. Everything is driven by a single JSON configuration file.
+**yaxp** stands for **y**et **a**nother **X**BRL **p**arser.
+
+It is a .NET library that reads financial reports in [xBRL-JSON](https://www.xbrl.org/guidance/xbrl-json-tutorial/), picks out the values you care about, and maps them onto containers you define. Everything is driven by a single JSON configuration file.
 
 ## How it works
 
@@ -18,10 +20,10 @@ Only extraction depends on the version. To support a new taxonomy, add a profile
 
 | Project | Purpose | NuGet package |
 |---|---|---|
-| `Xbrl.Core` | Configuration and shared types | yes |
-| `Xbrl.Extraction` | Version recognition and value extraction | yes |
-| `Xbrl.Mapping` | 1:1 copies and algebra into containers | yes |
-| `Xbrl.Service` | Optional HTTP API over the two modules | no |
+| `Yaxp.Core` | Configuration and shared types | yes |
+| `Yaxp.Extraction` | Version recognition and value extraction | yes |
+| `Yaxp.Mapping` | 1:1 copies and algebra into containers | yes |
+| `Yaxp.Service` | Optional HTTP API over the two modules | no |
 
 Extraction and Mapping do not depend on each other, so you can use either one alone.
 
@@ -99,11 +101,11 @@ The configuration:
 ### As a library
 
 ```csharp
-using Xbrl.Core;
-using Xbrl.Extraction;
-using Xbrl.Mapping;
+using Yaxp.Core;
+using Yaxp.Extraction;
+using Yaxp.Mapping;
 
-var config = XbrlConfig.Load("config.json");
+var config = YaxpConfig.Load("config.json");
 var extractor = new Extractor(config); // both are reusable and thread-safe
 var mapper = new Mapper(config);
 
@@ -137,7 +139,7 @@ Console.WriteLine(result.Containers["IncomeStatement"]["margin"]); // 400
 | 400 | The body is not valid xBRL-JSON |
 | 422 | Unknown version, conflicting values, or a required value is missing |
 
-The service reads `xbrl-config.json` from its own folder. Set `Xbrl:ConfigPath` (environment variable `Xbrl__ConfigPath`) to use another file. The [bundled configuration](src/Xbrl.Service/xbrl-config.json) reads IFRS 2024 reports from listed EU companies.
+The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` (environment variable `Yaxp__ConfigPath`) to use another file. The [bundled configuration](src/Yaxp.Service/yaxp-config.json) reads IFRS 2024 reports from listed EU companies.
 
 ## Configuration reference
 

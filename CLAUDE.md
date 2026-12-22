@@ -1,20 +1,20 @@
-# Xbrl
+# yaxp
 
 .NET 10 library that extracts values from xBRL-JSON and maps them onto containers, driven by one JSON config. See `README.md` for behavior and `docs/design.md` for design decisions.
 
 ## Commands
 
 - Build: `dotnet build` (warnings are errors)
-- Test: `dotnet test`; one project: `dotnet test tests/Xbrl.Mapping.Tests`
-- Run the API: `dotnet run --project src/Xbrl.Service`
+- Test: `dotnet test`; one project: `dotnet test tests/Yaxp.Mapping.Tests`
+- Run the API: `dotnet run --project src/Yaxp.Service`
 - Packages: `dotnet pack -o artifacts`
 - CI (`.github/workflows/ci.yml`) builds, tests and packs every push and pull request to `main`.
 
 ## Architecture
 
-- `Xbrl.Core`, `Xbrl.Extraction` and `Xbrl.Mapping` are published as NuGet packages; treat their public types as API.
+- `Yaxp.Core`, `Yaxp.Extraction` and `Yaxp.Mapping` are published as NuGet packages; treat their public types as API.
 - Extraction and Mapping must not reference each other. They share only Core types.
-- `Xbrl.Service` is a thin optional host. No business logic there.
+- `Yaxp.Service` is a thin optional host. No business logic there.
 
 ## Rules
 

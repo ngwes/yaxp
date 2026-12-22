@@ -16,10 +16,10 @@ Out of scope for now: conversion from XBRL XML/iXBRL, validation against the tax
 
 | Project | Responsibility | Depends on |
 |---|---|---|
-| `Xbrl.Core` | Configuration model, extracted values, configuration errors | - |
-| `Xbrl.Extraction` | JSON reading, version recognition, fact selection | Core |
-| `Xbrl.Mapping` | Expressions and filling of containers | Core |
-| `Xbrl.Service` | Optional HTTP API that connects the two modules | all |
+| `Yaxp.Core` | Configuration model, extracted values, configuration errors | - |
+| `Yaxp.Extraction` | JSON reading, version recognition, fact selection | Core |
+| `Yaxp.Mapping` | Expressions and filling of containers | Core |
+| `Yaxp.Service` | Optional HTTP API that connects the two modules | all |
 
 Core, Extraction and Mapping are NuGet packages; Core comes in as a dependency of the other two. The service is not published.
 
