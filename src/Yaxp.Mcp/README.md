@@ -8,8 +8,8 @@ It needs the .NET 10 SDK. Add it to your MCP client:
 {
   "mcpServers": {
     "yaxp": {
-      "command": "dnx",
-      "args": ["Yaxp.Mcp", "--yes"]
+      "command": "dotnet",
+      "args": ["dnx", "Yaxp.Mcp", "--yes"]
     }
   }
 }

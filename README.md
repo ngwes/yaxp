@@ -22,13 +22,24 @@ Only extraction depends on the version. To support a new taxonomy, add a profile
 
 | Project | Purpose | NuGet package |
 |---|---|---|
-| `Yaxp.Core` | Configuration and shared types | yes |
-| `Yaxp.Extraction` | Version recognition and value extraction | yes |
-| `Yaxp.Mapping` | 1:1 copies and algebra into containers | yes |
-| `Yaxp.Mcp` | Optional MCP server, for AI assistants | yes, as a .NET tool |
+| `Yaxp.Core` | Configuration and shared types | [Yaxp.Core](https://www.nuget.org/packages/Yaxp.Core) |
+| `Yaxp.Extraction` | Version recognition and value extraction | [Yaxp.Extraction](https://www.nuget.org/packages/Yaxp.Extraction) |
+| `Yaxp.Mapping` | 1:1 copies and algebra into containers | [Yaxp.Mapping](https://www.nuget.org/packages/Yaxp.Mapping) |
+| `Yaxp.Mcp` | Optional MCP server, for AI assistants | [Yaxp.Mcp](https://www.nuget.org/packages/Yaxp.Mcp), a .NET tool |
 | `Yaxp.Service` | Optional HTTP API over the two modules | no |
 
 Extraction and Mapping do not depend on each other, so you can use either one alone.
+
+## Install
+
+The libraries target .NET 10:
+
+```
+dotnet add package Yaxp.Extraction
+dotnet add package Yaxp.Mapping
+```
+
+`Yaxp.Core` comes with either of them. To use yaxp from an AI assistant instead, see [MCP server](#mcp-server). The HTTP service is not packaged: run it from a clone of the repository with `dotnet run --project src/Yaxp.Service`.
 
 ## Example
 
@@ -146,9 +157,30 @@ To look inside a report without a configuration, use `XbrlDocument.Parse(stream)
 
 The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` (environment variable `Yaxp__ConfigPath`) to use another file. The [bundled configuration](https://github.com/ngwes/yaxp/blob/main/src/Yaxp.Service/yaxp-config.json) reads IFRS 2024 reports from listed EU companies.
 
-### As an MCP server
+## MCP server
 
-`Yaxp.Mcp` lets an AI assistant explore a report, write a configuration for it and try it out. It runs locally over stdio, only reads files, and refuses URLs and `\\server\share` paths.
+[`Yaxp.Mcp`](https://www.nuget.org/packages/Yaxp.Mcp) lets an AI assistant explore a report, write a configuration for it and try it out. It runs locally over stdio, only reads files, and refuses URLs and `\\server\share` paths.
+
+It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download), and nothing else to install: `dotnet dnx` downloads the package the first time and runs it. In Claude Code:
+
+```
+claude mcp add yaxp -- dotnet dnx Yaxp.Mcp --yes
+```
+
+In other clients, add it to the MCP configuration. The file and the name of the outer property depend on the client; VS Code, for example, uses `servers` in `.vscode/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "yaxp": {
+      "command": "dotnet",
+      "args": ["dnx", "Yaxp.Mcp", "--yes"]
+    }
+  }
+}
+```
+
+To stay on one version, write it after the name: `Yaxp.Mcp@0.1.0`.
 
 | Tool | What it does |
 |---|---|
@@ -157,20 +189,11 @@ The service reads `yaxp-config.json` from its own folder. Set `Yaxp:ConfigPath` 
 | `check_config` | Validates a configuration and explains the errors |
 | `process_report` | Applies a configuration to a report and returns the containers |
 
-The assistant passes file paths, not file contents. The server can read any file your user account can, so approve its calls accordingly.
+Then ask in plain words, giving file paths:
 
-To run it from a clone of the repository, build it with `dotnet build src/Yaxp.Mcp` and add it to your MCP client:
+> Look at `C:\reports\acme-2025.json` and write a yaxp configuration that extracts revenue, operating costs and total assets, for this year and the previous one. Check it, then run it on the report.
 
-```json
-{
-  "mcpServers": {
-    "yaxp": {
-      "command": "dotnet",
-      "args": ["/path/to/yaxp/src/Yaxp.Mcp/bin/Debug/net10.0/Yaxp.Mcp.dll"]
-    }
-  }
-}
-```
+The server can read any file your user account can, so approve its calls accordingly.
 
 ## Configuration reference
 
