@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build -c Release
+      - name: Test
+        run: dotnet test -c Release --no-build
+      - name: Pack
+        run: dotnet pack -c Release --no-build -o artifacts
+      - name: Check that the three packages, and nothing else, are there
+        run: |
+          expected="Xbrl.Core Xbrl.Extraction Xbrl.Mapping"
+          actual=$(cd artifacts && ls | sed -E 's/\.[0-9]+\.[0-9]+\.[0-9]+.*\.nupkg$//' | xargs)
+          echo "Packages: $actual"
+          [ "$actual" = "$expected" ]
