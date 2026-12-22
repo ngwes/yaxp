@@ -215,6 +215,10 @@ Expressions support `+ - * /`, parentheses, negative numbers, numeric constants 
 - `previous` looks for the same closing date one year earlier, so it misses 52/53-week fiscal years.
 - Reports are not validated against their taxonomy.
 
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/ngwes/yaxp/blob/main/CONTRIBUTING.md): how to report a problem, propose a change and open a pull request.
+
 ## License
 
 yaxp is licensed under the [MIT License](https://github.com/ngwes/yaxp/blob/main/LICENSE). Copyright (c) 2026 ngwes.
